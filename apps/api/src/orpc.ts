@@ -1,8 +1,8 @@
 // Adds `.route({ method, path, summary, tags, ... })` to procedures for the OpenAPI docs/REST routes.
 import "@orpc/openapi/extensions/route";
-import { ORPCError, os } from "@orpc/server";
 
-import { auth } from "./auth";
+import { auth } from "@dont-lose-it/auth";
+import { ORPCError, os } from "@orpc/server";
 
 export async function createContext(headers: Headers) {
 	const session = await auth.api.getSession({ headers });

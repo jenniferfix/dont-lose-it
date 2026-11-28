@@ -1,0 +1,23 @@
+{
+  "name": "@dont-lose-it/auth",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "auth:generate": "node --env-file-if-exists=../../.env node_modules/auth/dist/index.mjs generate --config src/auth.ts --output ../db/src/schema/auth.ts -y",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@better-auth/drizzle-adapter": "catalog:",
+    "@better-auth/expo": "catalog:",
+    "@dont-lose-it/db": "workspace:*",
+    "better-auth": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "auth": "catalog:",
+    "typescript": "catalog:"
+  }
+}

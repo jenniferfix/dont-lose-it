@@ -1,10 +1,10 @@
+import { auth } from "@dont-lose-it/auth";
 import { serve } from "@hono/node-server";
 import { onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import { BatchHandlerPlugin, GetMethodCsrfProtectionHandlerPlugin } from "@orpc/server/plugins";
 import { Hono } from "hono";
 
-import { auth } from "./auth";
 import { OPENAPI_PREFIX, openapiHandler } from "./openapi";
 import { createContext } from "./orpc";
 import { appRouter } from "./router";
