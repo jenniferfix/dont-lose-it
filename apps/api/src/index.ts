@@ -1,6 +1,7 @@
 import { serve } from "@hono/node-server";
 import { onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
+import { GetMethodCsrfProtectionHandlerPlugin } from "@orpc/server/plugins";
 import { Hono } from "hono";
 
 import { auth } from "./auth";
@@ -12,6 +13,10 @@ const app = new Hono();
 app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
 const rpcHandler = new RPCHandler(appRouter, {
+	// GET lets queries be deduped (and cached). oRPC disables it by default because a
+	// cross-site link could trigger it with the user's cookies; the CSRF plugin blocks those.
+	allowMethods: ["GET", "POST"],
+	plugins: [new GetMethodCsrfProtectionHandlerPlugin()],
 	interceptors: [onError((error) => console.error(error))],
 });
 
