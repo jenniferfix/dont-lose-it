@@ -1,22 +1,28 @@
 import { serve } from "@hono/node-server";
-import { trpcServer } from "@hono/trpc-server";
+import { onError } from "@orpc/server";
+import { RPCHandler } from "@orpc/server/fetch";
 import { Hono } from "hono";
 
 import { auth } from "./auth";
+import { createContext } from "./orpc";
 import { appRouter } from "./router";
-import { createContext } from "./trpc";
 
 const app = new Hono();
 
 app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
-app.use(
-	"/trpc/*",
-	trpcServer({
-		router: appRouter,
-		createContext: (_opts, c) => createContext(c.req.raw.headers),
-	}),
-);
+const rpcHandler = new RPCHandler(appRouter, {
+	interceptors: [onError((error) => console.error(error))],
+});
+
+app.use("/rpc/*", async (c, next) => {
+	const { matched, response } = await rpcHandler.handle(c.req.raw, {
+		prefix: "/rpc",
+		context: () => createContext(c.req.raw.headers),
+	});
+	if (matched) return c.newResponse(response.body, response);
+	await next();
+});
 
 const port = Number(process.env.PORT ?? 3000);
 serve({ fetch: app.fetch, port }, (info) => {
