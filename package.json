@@ -4,6 +4,7 @@
   "scripts": {
     "dev:api": "pnpm --filter @dont-lose-it/api dev",
     "dev:mobile": "pnpm --filter @dont-lose-it/mobile start",
+    "dev:android": "pnpm --filter @dont-lose-it/mobile android",
     "db:generate": "pnpm --filter @dont-lose-it/db generate",
     "db:migrate": "pnpm --filter @dont-lose-it/db migrate",
     "db:push": "pnpm --filter @dont-lose-it/db push",
