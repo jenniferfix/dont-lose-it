@@ -1,6 +1,7 @@
 import type { AppRouterClient } from "@dont-lose-it/api";
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
+import { BatchLinkPlugin, DedupeLinkPlugin } from "@orpc/client/plugins";
 import {
 	createTanstackQueryUtils,
 	OPERATION_CONTEXT_SYMBOL,
@@ -11,6 +12,12 @@ import { type ReactNode, useState } from "react";
 
 import { API_URL } from "./api-url";
 import { authClient } from "./auth-client";
+
+/**
+ * How long (ms) the client waits after the first call to collect more calls into one batch.
+ * 0 batches only calls made in the same tick (e.g. queries started by the same render).
+ */
+export const BATCH_WAIT_MS = 0;
 
 const link = new RPCLink<OperationContext>({
 	origin: API_URL,
@@ -26,6 +33,13 @@ const link = new RPCLink<OperationContext>({
 		return cookie ? { Cookie: cookie } : {};
 	},
 	fetch: (url, init) => fetch(url, { ...init, credentials: "omit" }),
+	plugins: [
+		// Merges identical in-flight GET (query) calls. Runs before batching.
+		new DedupeLinkPlugin({ groups: [{ condition: () => true, context: {} }] }),
+		// Sends concurrent calls as one request: queries in a GET batch, mutations in a POST batch.
+		// Max batch size stays at the default (10), matching the server's BatchHandlerPlugin.
+		new BatchLinkPlugin({ groups: [{ condition: () => true, context: {} }], wait: BATCH_WAIT_MS }),
+	],
 });
 
 export const client: AppRouterClient = createORPCClient(link);

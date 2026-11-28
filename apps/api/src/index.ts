@@ -1,7 +1,7 @@
 import { serve } from "@hono/node-server";
 import { onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import { GetMethodCsrfProtectionHandlerPlugin } from "@orpc/server/plugins";
+import { BatchHandlerPlugin, GetMethodCsrfProtectionHandlerPlugin } from "@orpc/server/plugins";
 import { Hono } from "hono";
 
 import { auth } from "./auth";
@@ -16,7 +16,8 @@ const rpcHandler = new RPCHandler(appRouter, {
 	// GET lets queries be deduped (and cached). oRPC disables it by default because a
 	// cross-site link could trigger it with the user's cookies; the CSRF plugin blocks those.
 	allowMethods: ["GET", "POST"],
-	plugins: [new GetMethodCsrfProtectionHandlerPlugin()],
+	// Each batched subrequest still goes through the CSRF check individually.
+	plugins: [new GetMethodCsrfProtectionHandlerPlugin(), new BatchHandlerPlugin()],
 	interceptors: [onError((error) => console.error(error))],
 });
 
