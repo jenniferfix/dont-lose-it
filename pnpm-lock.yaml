@@ -18,10 +18,16 @@ catalogs:
     '@orpc/client':
       specifier: 2.0.0-beta.53
       version: 2.0.0-beta.53
+    '@orpc/openapi':
+      specifier: 2.0.0-beta.53
+      version: 2.0.0-beta.53
     '@orpc/server':
       specifier: 2.0.0-beta.53
       version: 2.0.0-beta.53
     '@orpc/tanstack-query':
+      specifier: 2.0.0-beta.53
+      version: 2.0.0-beta.53
+    '@orpc/zod':
       specifier: 2.0.0-beta.53
       version: 2.0.0-beta.53
     '@types/node':
@@ -68,15 +74,24 @@ importers:
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@4.13.21)
+      '@orpc/openapi':
+        specifier: 'catalog:'
+        version: 2.0.0-beta.53
       '@orpc/server':
         specifier: 'catalog:'
         version: 2.0.0-beta.53
+      '@orpc/zod':
+        specifier: 'catalog:'
+        version: 2.0.0-beta.53(zod@4.6.7)
       better-auth:
         specifier: 'catalog:'
         version: 1.7.27(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(postgres@4.1.1)(zod@4.6.7)))(drizzle-orm@1.0.0-rc.6(postgres@4.1.1)(zod@4.6.7))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       hono:
         specifier: ^4.13.21
         version: 4.13.21
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -1391,6 +1406,11 @@ packages:
     resolution: {integrity: sha512-F0+HXG24l5885pDXOKZrjwCjV2ylPI3eTB1Xcq0FrK+KFoLmdMMJhdlRpDy1UzdMLg+SqxPkXbkqpwu2MTtbkA==}
     peerDependencies:
       '@tanstack/query-core': '>=5.105.0'
+
+  '@orpc/zod@2.0.0-beta.53':
+    resolution: {integrity: sha512-7alyvh5LP1T18eD4e+biy2JsfmDlyICLAWMgGxym0t2SFFAeMoklPW5I7Ydjvf2Fzum9MAyAQpct4ZzS28sVTg==}
+    peerDependencies:
+      zod: '>=4.5.0'
 
   '@oxc-project/types@0.154.0':
     resolution: {integrity: sha512-KYOUGQFlLWR+s4QMV2Q9ko38TZm7EdO87Qm7rvZLqk/webse/cDjtyxKhg/47l0byCbs/k46LT8qc4PKjAikzA==}
@@ -5504,6 +5524,14 @@ snapshots:
       - crossws
       - fastify
       - swagger-ui
+
+  '@orpc/zod@2.0.0-beta.53(zod@4.6.7)':
+    dependencies:
+      '@orpc/json-schema': 2.0.0-beta.53
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - crossws
+      - fastify
 
   '@oxc-project/types@0.154.0': {}
 

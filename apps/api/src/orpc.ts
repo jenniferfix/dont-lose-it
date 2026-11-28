@@ -1,3 +1,5 @@
+// Adds `.route({ method, path, summary, tags, ... })` to procedures for the OpenAPI docs/REST routes.
+import "@orpc/openapi/extensions/route";
 import { ORPCError, os } from "@orpc/server";
 
 import { auth } from "./auth";

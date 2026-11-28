@@ -5,6 +5,7 @@ import { BatchHandlerPlugin, GetMethodCsrfProtectionHandlerPlugin } from "@orpc/
 import { Hono } from "hono";
 
 import { auth } from "./auth";
+import { OPENAPI_PREFIX, openapiHandler } from "./openapi";
 import { createContext } from "./orpc";
 import { appRouter } from "./router";
 
@@ -24,6 +25,16 @@ const rpcHandler = new RPCHandler(appRouter, {
 app.use("/rpc/*", async (c, next) => {
 	const { matched, response } = await rpcHandler.handle(c.req.raw, {
 		prefix: "/rpc",
+		context: () => createContext(c.req.raw.headers),
+	});
+	if (matched) return c.newResponse(response.body, response);
+	await next();
+});
+
+// REST version of the router + docs (see openapi.ts). Registered after /api/auth/*, so auth keeps priority.
+app.use(`${OPENAPI_PREFIX}/*`, async (c, next) => {
+	const { matched, response } = await openapiHandler.handle(c.req.raw, {
+		prefix: OPENAPI_PREFIX,
 		context: () => createContext(c.req.raw.headers),
 	});
 	if (matched) return c.newResponse(response.body, response);
