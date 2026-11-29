@@ -1,5 +1,5 @@
 import type { AppRouterClient } from "@dont-lose-it/api";
-import { createORPCClient } from "@orpc/client";
+import { createORPCClient, ORPCError, onError } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { BatchLinkPlugin, DedupeLinkPlugin } from "@orpc/client/plugins";
 import {
@@ -19,6 +19,12 @@ import { authClient } from "./auth-client";
  */
 export const BATCH_WAIT_MS = 0;
 
+/**
+ * Runs whenever any call comes back UNAUTHORIZED (not signed in / session expired).
+ * TODO: clear the session and send the user to sign-in once that screen exists.
+ */
+function handleUnauthorized() {}
+
 const link = new RPCLink<OperationContext>({
 	origin: API_URL,
 	url: "/rpc",
@@ -33,6 +39,13 @@ const link = new RPCLink<OperationContext>({
 		return cookie ? { Cookie: cookie } : {};
 	},
 	fetch: (url, init) => fetch(url, { ...init, credentials: "omit" }),
+	// Runs per call (also inside batches). The error is still thrown to the caller afterwards.
+	// FORBIDDEN is deliberately not handled here: the user is signed in, so the screen shows it instead.
+	interceptors: [
+		onError((error) => {
+			if (error instanceof ORPCError && error.code === "UNAUTHORIZED") handleUnauthorized();
+		}),
+	],
 	plugins: [
 		// Merges identical in-flight GET (query) calls. Runs before batching.
 		new DedupeLinkPlugin({ groups: [{ condition: () => true, context: {} }] }),
