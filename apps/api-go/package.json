@@ -1,0 +1,10 @@
+{
+	"name": "@dont-lose-it/api-go",
+	"private": true,
+	"scripts": {
+		"dev": "go run .",
+		"build": "go build -o bin/api .",
+		"test": "go test ./...",
+		"lint": "go vet ./..."
+	}
+}
