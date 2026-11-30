@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://spec.openapis.org/oas/3.2/schema-base/2026-11-12
+openapi: 3.2.0
+info:
+  version: 0.0.1
+  title: Don't Lose It API
+paths:
+  /health:
+    get:
+      responses:
+        "200":
+          description: Health check response
+        "500":
+          description: Internal server error
+        "503":
+          description: Service Unavailable
+
+  "/items/{userId}":
