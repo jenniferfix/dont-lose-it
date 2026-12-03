@@ -27,7 +27,7 @@ func (q *Queries) DeleteItem(ctx context.Context, arg DeleteItemParams) error {
 }
 
 const getItem = `-- name: GetItem :one
-SELECT id, user_id, name, description FROM items
+SELECT id, user_id, parent_id, name, description, shape, created_at, updated_at FROM items
 WHERE id = $1 AND user_id = $2
 LIMIT 1
 `
@@ -43,14 +43,18 @@ func (q *Queries) GetItem(ctx context.Context, arg GetItemParams) (Item, error) 
 	err := row.Scan(
 		&i.ID,
 		&i.UserID,
+		&i.ParentID,
 		&i.Name,
 		&i.Description,
+		&i.Shape,
+		&i.CreatedAt,
+		&i.UpdatedAt,
 	)
 	return i, err
 }
 
 const getUserItems = `-- name: GetUserItems :many
-SELECT id, user_id, name, description FROM items
+SELECT id, user_id, parent_id, name, description, shape, created_at, updated_at FROM items
 WHERE user_id = $1
 `
 
@@ -66,8 +70,12 @@ func (q *Queries) GetUserItems(ctx context.Context, userID string) ([]Item, erro
 		if err := rows.Scan(
 			&i.ID,
 			&i.UserID,
+			&i.ParentID,
 			&i.Name,
 			&i.Description,
+			&i.Shape,
+			&i.CreatedAt,
+			&i.UpdatedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -79,27 +87,117 @@ func (q *Queries) GetUserItems(ctx context.Context, userID string) ([]Item, erro
 	return items, nil
 }
 
-const updateItem = `-- name: UpdateItem :one
+const updateItemAll = `-- name: UpdateItemAll :one
 UPDATE items
-SET name = $3
-WHERE id = $1 AND user_id = $2
-RETURNING id, user_id, name, description
+SET
+name = coalesce($1, name)::text,
+description = coalesce($2,description)::text
+WHERE id = $3::text AND user_id = $4::text
+RETURNING id, name, description, shape
 `
 
-type UpdateItemParams struct {
-	ID     string
-	UserID string
-	Name   pgtype.Text
+type UpdateItemAllParams struct {
+	Name        pgtype.Text
+	Description pgtype.Text
+	ID          string
+	UserID      string
 }
 
-func (q *Queries) UpdateItem(ctx context.Context, arg UpdateItemParams) (Item, error) {
-	row := q.db.QueryRow(ctx, updateItem, arg.ID, arg.UserID, arg.Name)
-	var i Item
+type UpdateItemAllRow struct {
+	ID          string
+	Name        string
+	Description pgtype.Text
+	Shape       []byte
+}
+
+func (q *Queries) UpdateItemAll(ctx context.Context, arg UpdateItemAllParams) (UpdateItemAllRow, error) {
+	row := q.db.QueryRow(ctx, updateItemAll,
+		arg.Name,
+		arg.Description,
+		arg.ID,
+		arg.UserID,
+	)
+	var i UpdateItemAllRow
 	err := row.Scan(
 		&i.ID,
-		&i.UserID,
 		&i.Name,
 		&i.Description,
+		&i.Shape,
 	)
+	return i, err
+}
+
+const updateItemDescription = `-- name: UpdateItemDescription :one
+UPDATE items
+SET description = $1::text 
+WHERE id = $2::text AND user_id = $3::text
+RETURNING id, description
+`
+
+type UpdateItemDescriptionParams struct {
+	Description string
+	ID          string
+	UserID      string
+}
+
+type UpdateItemDescriptionRow struct {
+	ID          string
+	Description pgtype.Text
+}
+
+func (q *Queries) UpdateItemDescription(ctx context.Context, arg UpdateItemDescriptionParams) (UpdateItemDescriptionRow, error) {
+	row := q.db.QueryRow(ctx, updateItemDescription, arg.Description, arg.ID, arg.UserID)
+	var i UpdateItemDescriptionRow
+	err := row.Scan(&i.ID, &i.Description)
+	return i, err
+}
+
+const updateItemName = `-- name: UpdateItemName :one
+UPDATE items
+SET name = $1::text
+WHERE id = $2::text AND user_id = $3::text 
+RETURNING id, name
+`
+
+type UpdateItemNameParams struct {
+	Name   string
+	ID     string
+	UserID string
+}
+
+type UpdateItemNameRow struct {
+	ID   string
+	Name string
+}
+
+func (q *Queries) UpdateItemName(ctx context.Context, arg UpdateItemNameParams) (UpdateItemNameRow, error) {
+	row := q.db.QueryRow(ctx, updateItemName, arg.Name, arg.ID, arg.UserID)
+	var i UpdateItemNameRow
+	err := row.Scan(&i.ID, &i.Name)
+	return i, err
+}
+
+const updateItemShape = `-- name: UpdateItemShape :one
+UPDATE items
+SET shape = $1::jsonb
+WHERE id = $2 AND user_id = $3::text
+RETURNING id, shape
+`
+
+type UpdateItemShapeParams struct {
+	Shape  []byte
+	ID     string
+	UserID string
+}
+
+type UpdateItemShapeRow struct {
+	ID    string
+	Shape []byte
+}
+
+func (q *Queries) UpdateItemShape(ctx context.Context, arg UpdateItemShapeParams) (UpdateItemShapeRow, error) {
+	row := q.db.QueryRow(ctx, updateItemShape, arg.Shape, arg.ID, arg.UserID)
+	var i UpdateItemShapeRow
+	err := row.Scan(&i.ID, &i.Shape)
 	return i, err
 }

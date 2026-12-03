@@ -21,8 +21,12 @@ type Account struct {
 type Item struct {
 	ID          string
 	UserID      string
-	Name        pgtype.Text
+	ParentID    pgtype.Text
+	Name        string
 	Description pgtype.Text
+	Shape       []byte
+	CreatedAt   pgtype.Timestamptz
+	UpdatedAt   pgtype.Timestamptz
 }
 
 type Session struct {
@@ -30,7 +34,7 @@ type Session struct {
 	UserID       string
 	SessionToken string
 	Expires      pgtype.Timestamptz
-	IpAdddress   pgtype.Text
+	IpAddress    pgtype.Text
 	UserAgent    pgtype.Text
 	CreatedAt    pgtype.Timestamptz
 	UpdatedAt    pgtype.Timestamptz

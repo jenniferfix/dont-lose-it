@@ -1,7 +1,10 @@
 {
-	"name": "@dont-lose-it/api-go",
+	"name": "@dont-lose-it/api",
 	"private": true,
 	"scripts": {
+    "go:generate": "go tool oapi-codegen -config server/api/oapi-codegen.yaml openapi.yaml",
+    "go:generate:sql": "sqlc generate",
+    "generate": "go generate ./...",
 		"dev": "go run .",
 		"build": "go build -o bin/api .",
 		"test": "go test ./...",

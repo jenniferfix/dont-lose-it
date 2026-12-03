@@ -21,13 +21,48 @@ func (q *Queries) DeleteUser(ctx context.Context, id string) error {
 	return err
 }
 
-const getUser = `-- name: GetUser :one
-SELECT id, name, email, email_verified, created_at, updated_at FROM users
-WHERE id = $1 LIMIT 1
+const getSession = `-- name: GetSession :one
+SELECT sessions.id, sessions.user_id, sessions.session_token, sessions.expires, sessions.ip_address, sessions.user_agent, sessions.created_at, sessions.updated_at, users.id, users.name, users.email, users.email_verified, users.created_at, users.updated_at
+FROM sessions
+JOIN users ON users.id = sessions.user_id
+WHERE sessions.session_token = $1::text
 `
 
-func (q *Queries) GetUser(ctx context.Context, id string) (User, error) {
-	row := q.db.QueryRow(ctx, getUser, id)
+type GetSessionRow struct {
+	Session Session
+	User    User
+}
+
+func (q *Queries) GetSession(ctx context.Context, sessionToken string) (GetSessionRow, error) {
+	row := q.db.QueryRow(ctx, getSession, sessionToken)
+	var i GetSessionRow
+	err := row.Scan(
+		&i.Session.ID,
+		&i.Session.UserID,
+		&i.Session.SessionToken,
+		&i.Session.Expires,
+		&i.Session.IpAddress,
+		&i.Session.UserAgent,
+		&i.Session.CreatedAt,
+		&i.Session.UpdatedAt,
+		&i.User.ID,
+		&i.User.Name,
+		&i.User.Email,
+		&i.User.EmailVerified,
+		&i.User.CreatedAt,
+		&i.User.UpdatedAt,
+	)
+	return i, err
+}
+
+const getUser = `-- name: GetUser :one
+SELECT id, name, email, email_verified, created_at, updated_at FROM users
+WHERE id = $1::text
+LIMIT 1
+`
+
+func (q *Queries) GetUser(ctx context.Context, userID string) (User, error) {
+	row := q.db.QueryRow(ctx, getUser, userID)
 	var i User
 	err := row.Scan(
 		&i.ID,
@@ -42,11 +77,18 @@ func (q *Queries) GetUser(ctx context.Context, id string) (User, error) {
 
 const getUsers = `-- name: GetUsers :many
 SELECT id, name, email, email_verified, created_at, updated_at FROM users
-ORDER BY created_at
+WHERE id < $1::text
+ORDER BY id DESC
+LIMIT $2::bigint
 `
 
-func (q *Queries) GetUsers(ctx context.Context) ([]User, error) {
-	rows, err := q.db.Query(ctx, getUsers)
+type GetUsersParams struct {
+	CursorID pgtype.Text
+	PageSize pgtype.Int8
+}
+
+func (q *Queries) GetUsers(ctx context.Context, arg GetUsersParams) ([]User, error) {
+	rows, err := q.db.Query(ctx, getUsers, arg.CursorID, arg.PageSize)
 	if err != nil {
 		return nil, err
 	}
@@ -101,28 +143,43 @@ func (q *Queries) InsertUser(ctx context.Context, arg InsertUserParams) (User, e
 	return i, err
 }
 
+const setUserEmailVerified = `-- name: SetUserEmailVerified :exec
+UPDATE users
+SET
+  email_verified = TRUE
+WHERE
+  id = $1::text
+`
+
+func (q *Queries) SetUserEmailVerified(ctx context.Context, id string) error {
+	_, err := q.db.Exec(ctx, setUserEmailVerified, id)
+	return err
+}
+
 const updateUser = `-- name: UpdateUser :one
 UPDATE users
-  set name = $2,
-  email = $3,
-  email_verified = $4
-WHERE id = $1
+SET
+  name = coalesce($1, name)::text,
+  email = coalesce($2, email)::text,
+  email_verified = coalesce($3, email_verified)::boolean
+WHERE
+  id = $4::text 
 RETURNING id, name, email, email_verified, created_at, updated_at
 `
 
 type UpdateUserParams struct {
-	ID            string
 	Name          pgtype.Text
-	Email         string
-	EmailVerified bool
+	Email         pgtype.Text
+	EmailVerified pgtype.Bool
+	ID            string
 }
 
 func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (User, error) {
 	row := q.db.QueryRow(ctx, updateUser,
-		arg.ID,
 		arg.Name,
 		arg.Email,
 		arg.EmailVerified,
+		arg.ID,
 	)
 	var i User
 	err := row.Scan(

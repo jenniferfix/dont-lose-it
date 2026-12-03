@@ -3,15 +3,324 @@ openapi: 3.2.0
 info:
   version: 0.0.1
   title: Don't Lose It API
+servers:
+  - url: http://localhost:3333/v1
 paths:
   /health:
+    summary: Health check
     get:
+      operationId: getHealth
+      tags:
+        - health
       responses:
         "200":
           description: Health check response
+          content:
+            "application/json":
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    $ref: "#/components/schemas/HealthStatus"
         "500":
-          description: Internal server error
+          $ref: "#/components/responses/InternalServerError"
         "503":
           description: Service Unavailable
+  /auth/sign-in/email:
+    summary: Email sign-in
+    post:
+      operationId: signInEmail
+      tags:
+        - auth
+        - sign-in
+        - email
+      requestBody:
+        $ref: "#/components/requestBodies/SignInEmailRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/SignInSuccessResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+  /auth/sign-in/social:
+    summary: Social sign-in
+    post:
+      operationId: signInSocial
+      tags:
+        - auth
+        - sign-in
+        - social
+      requestBody:
+        $ref: "#/components/requestBodies/SignInSocialRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/SignInSuccessResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+  /auth/sign-out:
+    summary: User Sign-out
+    post:
+      operationId: signOut
+      tags:
+        - auth
+        - sign-out
+      requestBody:
+        required: false
+        content:
+          "application/json":
+            schema:
+              required: []
+              properties:
+                callback_url:
+                  type: string
+                  format: uri
+                disable_redirect:
+                  type: boolean
+      responses:
+        "200":
+          description: Successful Sign-out response
+          content:
+            "application/json":
+              schema:
+                description: Sign-out response
+                type: object
+                required: []
+                properties:
+                  success:
+                    type: boolean
+                  redirect:
+                    type: boolean
+                  url:
+                    type: string
+                    format: uri
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 
-  "/items/{userId}":
+components:
+  requestBodies:
+    SignInEmailRequest:
+      description: Email Sign-in request body
+      required: true
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/SignInEmailRequest"
+    SignInSocialRequest:
+      description: Social Sign-in request body
+      required: true
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/SignInSocialRequest"
+
+  responses:
+    BadRequest:
+      description: Bad Request - Missing or invalid parameters
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/BasicError"
+    Forbidden:
+      description: Forbidden - You do not have permission to access this resource
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/BasicError"
+    InternalServerError:
+      description: Internal Server Error - internal application error
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/BasicError"
+    NotFound:
+      description: The specified resource was not found
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/BasicError"
+    TooManyRequests:
+      description: Too many requests - rate limited
+      headers:
+        Retry-After:
+          description: Retry after time
+          schema:
+            $ref: "#/components/schemas/HeaderRetryAfter"
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/BasicError"
+    Unauthorized:
+      description: Unauthorized - must be signed-in to perform that action
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/BasicError"
+    SignInSuccessResponse:
+      description: Successful sign-in
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/SignInResponse"
+
+  schemas:
+    HealthStatus:
+      type: string
+      enum:
+        - ok
+        - degraded
+    SocialProvider:
+      type: string
+      enum:
+        - github
+        - google
+    SignInEmailRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          $ref: "#/components/schemas/Email"
+        password:
+          $ref: "#/components/schemas/Password"
+        stay_signed_in:
+          type: boolean
+        callback_url:
+          type: string
+          format: uri
+    SignInSocialRequest:
+      type: object
+      required: [provider]
+      properties:
+        provider:
+          $ref: "#/components/schemas/SocialProvider"
+        callback_url:
+          format: uri
+          type: string
+        error_callback_url:
+          format: uri
+          type: string
+    SignInResponse:
+      description: Successful sign-in response
+      type: object
+      required: [redirect]
+      properties:
+        redirect:
+          type: boolean
+        url:
+          type: string
+          format: uri
+        token:
+          type: string
+        user:
+          type: object
+          $ref: "#/components/schemas/User"
+    Account:
+      allOf:
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            user_id:
+              $ref: "#/components/schemas/UserId"
+            account_type:
+              type: string
+            account_id:
+              type: string
+            password:
+              $ref: "#/components/schemas/Password"
+        - $ref: "#/components/schemas/CommonRowDates"
+    User:
+      allOf:
+        - type: object
+          properties:
+            id:
+              $ref: "#/components/schemas/UserId"
+            name:
+              type: string
+            email:
+              $ref: "#/components/schemas/Email"
+            email_verified:
+              type: string
+              description: User has verified their email address
+        - $ref: "#/components/schemas/CommonRowDates"
+    Session:
+      allOf:
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            user_id:
+              $ref: "#/components/schemas/UserId"
+            session_token:
+              type: string
+            expires:
+              type: string
+            ip_address:
+              type:
+                - string
+                - "null"
+            user_agent:
+              type:
+                - string
+                - "null"
+        - $ref: "#/components/schemas/CommonRowDates"
+    CommonRowDates:
+      type: object
+      properties:
+        created_at:
+          type: string
+          description: Record created at timestamp
+          format: date-time
+        updated_at:
+          type: string
+          description: Record last updated at timestamp
+          format: date-time
+    SortDirection:
+      type: string
+      description: The direction to sort the returned data
+      enum:
+        - Asc
+        - Desc
+    BasicError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          minimum: 100
+          maximum: 599
+        message:
+          type: string
+    Email:
+      type: string
+      description: User's email address
+      format: email
+    Password:
+      type: string
+      description: Users password
+      format: password
+    UserId:
+      type: string
+      description: User's ID
+      format: uuid
+    HeaderRetryAfter:
+      description: Seconds to wait before retrying (RFC 9110 §10.2.3)
+      type: integer
+      minimum: 0
