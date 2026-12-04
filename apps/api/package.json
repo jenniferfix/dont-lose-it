@@ -2,12 +2,16 @@
 	"name": "@dont-lose-it/api",
 	"private": true,
 	"scripts": {
-    "go:generate": "go tool oapi-codegen -config server/api/oapi-codegen.yaml openapi.yaml",
-    "go:generate:sql": "sqlc generate",
-    "generate": "go generate ./...",
+		"go:generate": "go tool oapi-codegen -config server/api/oapi-codegen.yaml openapi.yaml",
+		"go:generate:sql": "sqlc generate",
+		"generate": "go generate ./...",
 		"dev": "go run .",
 		"build": "go build -o bin/api .",
 		"test": "go test ./...",
-		"lint": "go vet ./..."
+		"lint": "go vet ./...",
+    "lint:openapi": "redocly lint openapi.yaml"
+	},
+	"devDependencies": {
+		"@redocly/cli": "^2.87.0"
 	}
 }

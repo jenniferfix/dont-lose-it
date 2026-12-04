@@ -3,15 +3,18 @@ openapi: 3.2.0
 info:
   version: 0.0.1
   title: Don't Lose It API
+  license:
+    name: MIT
 servers:
-  - url: http://localhost:3333/v1
+  - url: https://jenn.fyi:3333/v1
 paths:
   /health:
-    summary: Health check
     get:
       operationId: getHealth
+      summary: Health check
       tags:
         - health
+      security: []
       responses:
         "200":
           description: Health check response
@@ -27,14 +30,31 @@ paths:
           $ref: "#/components/responses/InternalServerError"
         "503":
           description: Service Unavailable
+  /auth/get-session:
+    get:
+      operationId: getSession
+      summary: Endpoint to get users current signed in session information, returns null if not signed-in
+      tags:
+        - auth
+      responses:
+        "200":
+          $ref: "#/components/responses/GetSessionResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /auth/sign-in/email:
     summary: Email sign-in
     post:
       operationId: signInEmail
+      summary: Sign-in endpoint to sign in with email address and password
       tags:
         - auth
         - sign-in
         - email
+      security: []
       requestBody:
         $ref: "#/components/requestBodies/SignInEmailRequest"
       responses:
@@ -47,13 +67,14 @@ paths:
         "500":
           $ref: "#/components/responses/InternalServerError"
   /auth/sign-in/social:
-    summary: Social sign-in
     post:
       operationId: signInSocial
       tags:
         - auth
         - sign-in
         - social
+      summary: Social sign-in endpoint
+      security: []
       requestBody:
         $ref: "#/components/requestBodies/SignInSocialRequest"
       responses:
@@ -66,12 +87,12 @@ paths:
         "500":
           $ref: "#/components/responses/InternalServerError"
   /auth/sign-out:
-    summary: User Sign-out
     post:
       operationId: signOut
       tags:
         - auth
         - sign-out
+      summary: User Sign-out endpoint
       requestBody:
         required: false
         content:
@@ -105,10 +126,17 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalServerError"
+
+security:
+  - HttpBearerToken: []
 
 components:
   requestBodies:
@@ -128,6 +156,20 @@ components:
             $ref: "#/components/schemas/SignInSocialRequest"
 
   responses:
+    GetSessionResponse:
+      description: Get users session or return null
+      content:
+        "application/json":
+          schema:
+            oneOf:
+              - type: "null"
+              - $ref: "#/components/schemas/GetSession"
+    SignInSuccessResponse:
+      description: Successful sign-in
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/SignInResponse"
     BadRequest:
       description: Bad Request - Missing or invalid parameters
       content:
@@ -169,12 +211,6 @@ components:
         "application/json":
           schema:
             $ref: "#/components/schemas/BasicError"
-    SignInSuccessResponse:
-      description: Successful sign-in
-      content:
-        "application/json":
-          schema:
-            $ref: "#/components/schemas/SignInResponse"
 
   schemas:
     HealthStatus:
@@ -187,6 +223,14 @@ components:
       enum:
         - github
         - google
+    GetSession:
+      type: object
+      required: [session, user]
+      properties:
+        session:
+          $ref: "#/components/schemas/Session"
+        user:
+          $ref: "#/components/schemas/User"
     SignInEmailRequest:
       type: object
       required: [email, password]
@@ -228,6 +272,7 @@ components:
           type: object
           $ref: "#/components/schemas/User"
     Account:
+      description: Current active users sign-in account
       allOf:
         - type: object
           properties:
@@ -243,21 +288,8 @@ components:
             password:
               $ref: "#/components/schemas/Password"
         - $ref: "#/components/schemas/CommonRowDates"
-    User:
-      allOf:
-        - type: object
-          properties:
-            id:
-              $ref: "#/components/schemas/UserId"
-            name:
-              type: string
-            email:
-              $ref: "#/components/schemas/Email"
-            email_verified:
-              type: string
-              description: User has verified their email address
-        - $ref: "#/components/schemas/CommonRowDates"
     Session:
+      description: Current active session
       allOf:
         - type: object
           properties:
@@ -279,6 +311,21 @@ components:
                 - string
                 - "null"
         - $ref: "#/components/schemas/CommonRowDates"
+    User:
+      description: Current signed-in user
+      allOf:
+        - type: object
+          properties:
+            id:
+              $ref: "#/components/schemas/UserId"
+            name:
+              type: string
+            email:
+              $ref: "#/components/schemas/Email"
+            email_verified:
+              type: string
+              description: User has verified their email address
+        - $ref: "#/components/schemas/CommonRowDates"
     CommonRowDates:
       type: object
       properties:
@@ -290,12 +337,12 @@ components:
           type: string
           description: Record last updated at timestamp
           format: date-time
-    SortDirection:
-      type: string
-      description: The direction to sort the returned data
-      enum:
-        - Asc
-        - Desc
+    #    SortDirection:
+    #      type: string
+    #      description: The direction to sort the returned data
+    #      enum:
+    #        - Asc
+    #        - Desc
     BasicError:
       type: object
       required:
@@ -324,3 +371,7 @@ components:
       description: Seconds to wait before retrying (RFC 9110 §10.2.3)
       type: integer
       minimum: 0
+  securitySchemes:
+    HttpBearerToken:
+      type: http
+      scheme: bearer

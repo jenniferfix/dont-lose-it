@@ -1,14 +1,20 @@
 package main
 
 import (
-	"fmt"
+	"log"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+
+	"github.com/jenniferfix/dont-lose-it/apps/api/internal/config"
 )
 
 func main() {
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatal(err)
+	}
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Logger)
@@ -18,7 +24,5 @@ func main() {
 		w.Write([]byte("hello world"))
 	})
 
-	http.ListenAndServe(":3333", r)
-
-	fmt.Println("hello world")
+	log.Fatal(http.ListenAndServe(cfg.Address(), r))
 }
