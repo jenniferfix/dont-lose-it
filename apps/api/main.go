@@ -1,13 +1,14 @@
 package main
 
 import (
+	"context"
 	"log"
-	"net/http"
-
-	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/chi/v5/middleware"
+	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/jenniferfix/dont-lose-it/apps/api/internal/config"
+	"github.com/jenniferfix/dont-lose-it/apps/api/server"
 )
 
 func main() {
@@ -15,14 +16,15 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	r := chi.NewRouter()
-	r.Use(middleware.RequestID)
-	r.Use(middleware.Logger)
-	r.Use(middleware.Recoverer)
 
-	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("hello world"))
-	})
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 
-	log.Fatal(http.ListenAndServe(cfg.Address(), r))
+	srv, err := server.New(ctx, cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := srv.Run(ctx); err != nil {
+		log.Fatal(err)
+	}
 }
