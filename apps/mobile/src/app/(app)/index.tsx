@@ -1,8 +1,9 @@
 import { useAuth } from "@clerk/expo";
 import { useHostedAuth } from "@clerk/expo/hosted-auth";
-import { ActivityIndicator, Button } from "react-native";
+import { ActivityIndicator, Button, View } from "react-native";
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import AppTabs from "@/components/app-tabs";
+import { ThemedText } from "@/components/themed-text";
 
 export default function Home() {
 	const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
@@ -16,16 +17,15 @@ export default function Home() {
 		}
 	};
 
-	if (isLoaded) {
+	if (!isLoaded) {
 		return <ActivityIndicator size="large" />;
 	}
 
 	if (isSignedIn) {
 		return (
-			<>
-				<AnimatedSplashOverlay />
-				<AppTabs />
-			</>
+			<View>
+				<ThemedText>Welcome</ThemedText>
+			</View>
 		);
 	}
 	return <Button title="Sign up" onPress={handleSignUp} />;
