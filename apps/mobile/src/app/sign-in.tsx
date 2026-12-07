@@ -4,6 +4,7 @@ import { Button } from "react-native";
 
 export default function SignIn() {
 	const { startHostedAuth } = useHostedAuth();
+
 	return (
 		<Button
 			title="Sign up"

@@ -9,24 +9,13 @@ export default function Home() {
 	const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
 	const { startHostedAuth } = useHostedAuth();
 
-	const handleSignUp = async () => {
-		try {
-			await startHostedAuth({ mode: "sign-up" });
-		} catch (error) {
-			throw error;
-		}
-	};
-
 	if (!isLoaded) {
 		return <ActivityIndicator size="large" />;
 	}
 
-	if (isSignedIn) {
-		return (
-			<View>
-				<ThemedText>Welcome</ThemedText>
-			</View>
-		);
-	}
-	return <Button title="Sign up" onPress={handleSignUp} />;
+	return (
+		<View>
+			<ThemedText>Welcome</ThemedText>
+		</View>
+	);
 }
