@@ -1,4 +1,5 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import type React from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { Appearance, useColorScheme as useNativeColorScheme, View } from "react-native";
 import { cn } from "@/lib/utils";
 

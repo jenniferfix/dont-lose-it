@@ -1,5 +1,5 @@
 import "../global.css";
-import { useAuth } from "@clerk/expo";
+import { useConvexAuth } from "convex/react";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
@@ -14,8 +14,6 @@ export default function RootLayout() {
 		<ClerkProvider>
 			<ConvexProvider>
 				<ThemeProvider defaultTheme="system">
-					{/* <AnimatedSplashOverlay /> */}
-					{/* <AppTabs /> */}
 					<RootNavigator />
 				</ThemeProvider>
 			</ConvexProvider>
@@ -24,19 +22,19 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-	const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
+	const { isLoading, isAuthenticated } = useConvexAuth();
 
-	if (!isLoaded) return null;
+	if (isLoading) return <AnimatedSplashOverlay />;
 
 	return (
 		<>
 			<AnimatedSplashOverlay />
 			<Stack>
-				<Stack.Protected guard={!!isSignedIn}>
-					<Stack.Screen name="(app)" />
+				<Stack.Protected guard={!!isAuthenticated}>
+					<Stack.Screen name="(app)" options={{ headerShown: false }} />
 				</Stack.Protected>
-				<Stack.Protected guard={!isSignedIn}>
-					<Stack.Screen name="sign-in" />
+				<Stack.Protected guard={!isAuthenticated}>
+					<Stack.Screen name="sign-in" options={{ headerShown: false }} />
 				</Stack.Protected>
 			</Stack>
 		</>

@@ -4,6 +4,7 @@ import { ActivityIndicator, Button, View } from "react-native";
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import AppTabs from "@/components/app-tabs";
 import { ThemedText } from "@/components/themed-text";
+import { ThemedView } from "@/components/themed-view";
 
 export default function Home() {
 	const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
@@ -14,8 +15,8 @@ export default function Home() {
 	}
 
 	return (
-		<View>
+		<ThemedView>
 			<ThemedText>Welcome</ThemedText>
-		</View>
+		</ThemedView>
 	);
 }
