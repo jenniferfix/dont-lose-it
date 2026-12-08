@@ -9,9 +9,15 @@
 		"ignoreUnknown": false,
 		"includes": [
 			"**/src/**/*",
+			"**/convex/**/*",
+			"!**/convex/_generated",
 			"**/.vscode/**/*",
 			"**/index.html",
-			"**/vite.config.ts",
+			"**/*.config.ts",
+			"**/*.config.js",
+			"**/package.json",
+			"**/tsconfig.json",
+			"**/app.json",
 			"!**/src/routeTree.gen.ts",
 			"!**/src/styles.css"
 		]
