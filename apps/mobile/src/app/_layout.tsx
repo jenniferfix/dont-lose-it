@@ -33,6 +33,9 @@ function RootNavigator() {
 				<Stack.Protected guard={!!isAuthenticated}>
 					<Stack.Screen name="(app)" options={{ headerShown: false }} />
 				</Stack.Protected>
+				<Stack.Protected guard={!!isAuthenticated}>
+					<Stack.Screen name="add-item" options={{ headerShown: false }} />
+				</Stack.Protected>
 				<Stack.Protected guard={!isAuthenticated}>
 					<Stack.Screen name="sign-in" options={{ headerShown: false }} />
 				</Stack.Protected>
