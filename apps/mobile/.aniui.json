@@ -38,6 +38,31 @@
       "version": "0.9.0",
       "hash": "ae2bd6ae",
       "addedAt": "2026-11-23T23:58:03.007Z"
+    },
+    "collapsible": {
+      "version": "0.9.0",
+      "hash": "af04d783",
+      "addedAt": "2026-12-09T19:02:24.067Z"
+    },
+    "animate": {
+      "version": "0.9.0",
+      "hash": "9b194e57",
+      "addedAt": "2026-12-09T19:02:24.067Z"
+    },
+    "tab-bar": {
+      "version": "0.9.0",
+      "hash": "8f477a4b",
+      "addedAt": "2026-12-10T02:14:37.638Z"
+    },
+    "badge": {
+      "version": "0.9.0",
+      "hash": "9279cc98",
+      "addedAt": "2026-12-10T02:14:37.639Z"
+    },
+    "keyboard-view": {
+      "version": "0.9.0",
+      "hash": "01003b6c",
+      "addedAt": "2026-12-10T23:44:48.796Z"
     }
   }
 }

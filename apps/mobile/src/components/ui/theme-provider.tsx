@@ -1,3 +1,4 @@
+import { DarkTheme, DefaultTheme, ThemeProvider as NavigationThemeProvider } from "expo-router";
 import type React from "react";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { Appearance, useColorScheme as useNativeColorScheme, View } from "react-native";
@@ -85,13 +86,30 @@ export function ThemeProvider({
 		}
 	}, [defaultTheme, applyTheme]);
 
+	const c = THEME_COLORS[resolvedTheme];
+	const base = resolvedTheme === "dark" ? DarkTheme : DefaultTheme;
+
+	const navigationTheme = {
+		...base,
+		colors: {
+			...base.colors,
+			background: c.background,
+			card: c.card,
+			text: c.foreground,
+			border: c.border,
+			primary: c.primary,
+		},
+	};
+
 	return (
 		<ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggleTheme }}>
-			<View
-				className={cn(resolvedTheme === "dark" ? "dark" : "", "flex-1 bg-background", className)}
-			>
-				{children}
-			</View>
+			<NavigationThemeProvider value={navigationTheme}>
+				<View
+					className={cn(resolvedTheme === "dark" ? "dark" : "", "flex-1 bg-background", className)}
+				>
+					{children}
+				</View>
+			</NavigationThemeProvider>
 		</ThemeContext.Provider>
 	);
 }

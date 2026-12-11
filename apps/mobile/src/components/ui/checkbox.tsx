@@ -1,7 +1,7 @@
-import React from "react";
-import { Pressable, View } from "react-native";
 import * as CheckboxPrimitive from "@rn-primitives/checkbox";
-import { Check } from "lucide-react-native";
+import { CheckIcon } from "phosphor-react-native";
+import type React from "react";
+import { Pressable, View } from "react-native";
 import { cn } from "../../lib/utils";
 import { useThemeColors } from "./theme-provider";
 
@@ -49,7 +49,7 @@ export function Checkbox({
 					)}
 				>
 					<CheckboxPrimitive.Indicator>
-						<Check size={14} color={colors.primaryForeground} strokeWidth={3} />
+						<CheckIcon size={14} color={colors.primaryForeground} weight="bold" />
 					</CheckboxPrimitive.Indicator>
 				</View>
 			</Pressable>

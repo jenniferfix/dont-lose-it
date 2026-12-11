@@ -1,6 +1,6 @@
-import React from "react";
-import { View, TextInput, useColorScheme } from "react-native";
 import { cva, type VariantProps } from "class-variance-authority";
+import React from "react";
+import { TextInput, useColorScheme, View } from "react-native";
 import { cn } from "@/lib/utils";
 import { useThemeColors } from "./theme-provider";
 

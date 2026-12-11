@@ -1,22 +1,11 @@
-import { useAuth } from "@clerk/expo";
-import { useHostedAuth } from "@clerk/expo/hosted-auth";
-import { ActivityIndicator, Button, View } from "react-native";
-import { AnimatedSplashOverlay } from "@/components/animated-icon";
-import AppTabs from "@/components/app-tabs";
-import { ThemedText } from "@/components/themed-text";
-import { ThemedView } from "@/components/themed-view";
+import { Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function Home() {
-	const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
-	const { startHostedAuth } = useHostedAuth();
-
-	if (!isLoaded) {
-		return <ActivityIndicator size="large" />;
-	}
-
+	const insets = useSafeAreaInsets();
 	return (
-		<ThemedView>
-			<ThemedText>Welcome</ThemedText>
-		</ThemedView>
+		<View className="flex-1 gap-4 bg-background px-4" style={{ paddingTop: insets.top + 16 }}>
+			<Text className="text-red-500">Welcome</Text>
+		</View>
 	);
 }

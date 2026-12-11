@@ -1,16 +1,12 @@
-import { useHostedAuth } from "@clerk/expo/hosted-auth";
-import * as Linking from "expo-linking";
-import { Button } from "react-native";
+import { View } from "react-native";
+import { SignUpButton } from "@/components/auth/sign-in";
+import { Text } from "@/components/ui/text";
 
 export default function SignIn() {
-	const { startHostedAuth } = useHostedAuth();
-
 	return (
-		<Button
-			title="Sign up"
-			onPress={() =>
-				startHostedAuth({ mode: "sign-up", redirectUrl: Linking.createURL("hosted-auth-callback") })
-			}
-		/>
+		<View className="flex-1 bg-background items-center justify-center gap-6  px-6">
+			<Text variant="h2">Sign in to continue</Text>
+			<SignUpButton />
+		</View>
 	);
 }

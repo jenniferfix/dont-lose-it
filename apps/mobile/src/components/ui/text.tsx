@@ -1,7 +1,7 @@
-import React from "react";
-import { Text as RNText } from "react-native";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
+import type React from "react";
+import { Text as RNText } from "react-native";
 
 const textVariants = cva("text-foreground", {
 	variants: {
@@ -15,6 +15,7 @@ const textVariants = cva("text-foreground", {
 			large: "text-lg font-semibold",
 			small: "text-sm font-medium leading-none",
 			muted: "text-sm text-muted-foreground",
+			underline: "underline underline-offset-4",
 		},
 	},
 	defaultVariants: {
