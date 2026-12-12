@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Minus, Plus } from "lucide-react-native";
+import { MinusIcon, PlusIcon } from "phosphor-react-native";
 import { cn } from "../../lib/utils";
 import { useThemeColors } from "./theme-provider";
 
@@ -59,7 +59,7 @@ export function Stepper({ size, className, value, onChange, min = 0, max = 99, s
         accessibilityRole="button"
         accessibilityLabel="Decrease"
       >
-        <Minus size={18} color={fg} />
+        <MinusIcon size={18} color={fg} />
       </Pressable>
       <View className="w-14 items-center justify-center">
         <Text className="text-base font-medium text-foreground">{value}</Text>
@@ -72,7 +72,7 @@ export function Stepper({ size, className, value, onChange, min = 0, max = 99, s
         accessibilityRole="button"
         accessibilityLabel="Increase"
       >
-        <Plus size={18} color={fg} />
+        <PlusIcon size={18} color={fg} />
       </Pressable>
     </View>
   );

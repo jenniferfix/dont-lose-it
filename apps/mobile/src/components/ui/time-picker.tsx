@@ -11,7 +11,7 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
-import { Clock, CalendarClock, type LucideIcon } from "lucide-react-native";
+import { CalendarDotsIcon, ClockIcon, type Icon as PhosphorIcon } from "phosphor-react-native";
 import { cn } from "../../lib/utils";
 import { useThemeColors } from "./theme-provider";
 import { springs, duration, usePressAnimation } from "./animate";
@@ -180,7 +180,7 @@ function TimeSelector({ value, onChange, is24Hour, minuteInterval = 1 }: {
 }
 
 function PickerTrigger({ label, hasValue, className, onPress, Icon }: {
-  label: string; hasValue: boolean; className?: string; onPress: () => void; Icon: LucideIcon;
+  label: string; hasValue: boolean; className?: string; onPress: () => void; Icon: PhosphorIcon;
 }) {
   const colors = useThemeColors();
   const { animatedStyle, onPressIn, onPressOut } = usePressAnimation(0.97);
@@ -248,7 +248,7 @@ export function TimePicker({ className, value, onChange, placeholder = "Select t
 
   return (
     <>
-      <PickerTrigger label={display} hasValue={!!value} className={className} Icon={Clock}
+      <PickerTrigger label={display} hasValue={!!value} className={className} Icon={ClockIcon}
         onPress={() => { setDraft(value ?? new Date()); setOpen(true); }} />
       <PickerModal open={open} onClose={() => setOpen(false)} onDone={() => { onChange?.(draft); setOpen(false); }}>
         <TimeSelector value={draft} onChange={setDraft} is24Hour={is24Hour} minuteInterval={minuteInterval} />
@@ -266,7 +266,7 @@ export function DateAndTimePicker({
 
   return (
     <>
-      <PickerTrigger label={display} hasValue={!!value} className={className} Icon={CalendarClock}
+      <PickerTrigger label={display} hasValue={!!value} className={className} Icon={CalendarDotsIcon}
         onPress={() => { setDraft(value ?? new Date()); setOpen(true); }} />
       <PickerModal open={open} onClose={() => setOpen(false)} onDone={() => { onChange?.(draft); setOpen(false); }}>
         <View style={{ minHeight: 310 }}>
