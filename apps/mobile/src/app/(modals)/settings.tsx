@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import { router } from "expo-router";
+import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { Avatar } from "@/components/ui/avatar";
+import { Header, HeaderBackButton, HeaderLeft, HeaderTitle } from "@/components/ui/header";
+import { SafeAreaView } from "@/components/ui/safe-area-view";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
@@ -12,11 +14,14 @@ export default function SettingsModal() {
 	const [darkMode, setDarkMode] = useState(false);
 	return (
 		<SafeAreaView className="flex-1 bg-background">
-			<View className="px-6 pt-6 pb-3">
-				<Text variant="h3" className="font-bold">
-					Settings
-				</Text>
-			</View>
+			<Header>
+				<HeaderLeft>
+					<HeaderBackButton
+						onPress={() => (router.canGoBack() ? router.back() : router.replace("/list"))}
+					/>
+				</HeaderLeft>
+				<HeaderTitle>Settings</HeaderTitle>
+			</Header>
 			<ScrollView
 				className="flex-1"
 				showsVerticalScrollIndicator={false}

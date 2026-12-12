@@ -1,9 +1,9 @@
-import { Slot } from "expo-router";
+import { Link, Slot } from "expo-router";
 import { PlusIcon } from "phosphor-react-native";
 import { ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button";
 import { Header, HeaderRight, HeaderTitle } from "@/components/ui/header";
+import { SafeAreaView } from "@/components/ui/safe-area-view";
 
 export default function ListLayout() {
 	return (
@@ -11,7 +11,16 @@ export default function ListLayout() {
 			<Header>
 				<HeaderTitle>List</HeaderTitle>
 				<HeaderRight>
-					<Button variant="ghost" size="icon" icon={<PlusIcon />}></Button>
+					<Link href="/(modals)/add-item" asChild>
+						<Button
+							variant="ghost"
+							size="icon"
+							icon={<PlusIcon />}
+							onPress={(e) => {
+								//
+							}}
+						/>
+					</Link>
 				</HeaderRight>
 			</Header>
 			<ScrollView>
