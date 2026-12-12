@@ -1,6 +1,6 @@
-import React from "react";
-import { Pressable, Text, ActivityIndicator } from "react-native";
 import { cva, type VariantProps } from "class-variance-authority";
+import type React from "react";
+import { ActivityIndicator, Pressable, Text } from "react-native";
 import { cn } from "@/lib/utils";
 import { useThemeColors } from "./theme-provider";
 

@@ -1,5 +1,5 @@
-import React from "react";
-import { View, Text } from "react-native";
+import type React from "react";
+import { Text, View } from "react-native";
 import { cn } from "@/lib/utils";
 
 export interface CardProps extends React.ComponentPropsWithoutRef<typeof View> {

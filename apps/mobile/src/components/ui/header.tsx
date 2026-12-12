@@ -1,8 +1,8 @@
 import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "cn";
 import { ArrowLeftIcon } from "phosphor-react-native";
 import type React from "react";
 import { Pressable, Text, View } from "react-native";
-import { cn } from "../../lib/utils";
 import { useThemeColors } from "./theme-provider";
 
 const headerVariants = cva("flex-row items-center min-h-14 px-4", {

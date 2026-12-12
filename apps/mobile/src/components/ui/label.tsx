@@ -1,16 +1,16 @@
-import React from "react";
+import { cn } from "cn";
+import type React from "react";
 import { Text } from "react-native";
-import { cn } from "../../lib/utils";
 
 export interface LabelProps extends React.ComponentPropsWithoutRef<typeof Text> {
-  className?: string;
+	className?: string;
 }
 
 export function Label({ className, ...props }: LabelProps) {
-  return (
-    <Text
-      className={cn("text-sm font-medium text-foreground leading-none mb-2", className)}
-      {...props}
-    />
-  );
+	return (
+		<Text
+			className={cn("text-sm font-medium text-foreground leading-none mb-2", className)}
+			{...props}
+		/>
+	);
 }

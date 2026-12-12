@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "cn";
 import React from "react";
 import { TextInput, useColorScheme, View } from "react-native";
-import { cn } from "@/lib/utils";
 import { useThemeColors } from "./theme-provider";
 
 // Padding lives on the wrapping View, never on the raw TextInput — a TextInput
