@@ -1,4 +1,5 @@
 import "../global.css";
+import { PortalHost } from "@rn-primitives/portal";
 import { useConvexAuth } from "convex/react";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -15,6 +16,7 @@ export default function RootLayout() {
 			<ConvexProvider>
 				<ThemeProvider defaultTheme="system">
 					<RootNavigator />
+					<PortalHost />
 				</ThemeProvider>
 			</ConvexProvider>
 		</ClerkProvider>
