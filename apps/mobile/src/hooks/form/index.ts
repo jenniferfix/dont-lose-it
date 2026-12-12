@@ -1,8 +1,10 @@
 import { createFormHook } from "@tanstack/react-form";
+import { Label } from "@/components/ui/label";
 import { CheckboxField } from "./checkbox-field";
 import { DateField } from "./date-field";
 import { DateRangeField } from "./date-range-field";
 import { DateTimeField } from "./date-time-field";
+import { FieldShell } from "./field-shell";
 import { fieldContext, formContext } from "./form-context";
 import { RadioGroupField } from "./radio-group-field";
 import { SliderField } from "./slider-field";
@@ -16,10 +18,21 @@ import { ToggleField } from "./toggle-field";
 import { ToggleGroupField } from "./toggle-group-field";
 
 /**
- * `useAppForm` is `useForm` with the app's field/form components bound:
+ * `useAppForm` is `useForm` with the app's field/form components bound. The
+ * field components (`field.TextField`, `field.SwitchField`, ...) are bare
+ * controls; compose the layout around them with `field.FieldShell` (label +
+ * control + error), `field.Label`, or anything else:
  *
  *   const form = useAppForm({ ...itemFormOptions, onSubmit: ... });
- *   <form.AppField name="name">{(field) => <field.TextField label="Name" />}</form.AppField>
+ *
+ *   <form.AppField name="name">
+ *     {(field) => (
+ *       <field.FieldShell label="Name">
+ *         <field.TextField placeholder="Passport" />
+ *       </field.FieldShell>
+ *     )}
+ *   </form.AppField>
+ *
  *   <form.AppForm><form.SubmitButton>Save</form.SubmitButton></form.AppForm>
  *
  * `withForm` splits a large form into typed child components. Share the
@@ -31,7 +44,15 @@ import { ToggleGroupField } from "./toggle-group-field";
  *     ...itemFormOptions, // only used for types
  *     props: { title: "Details" },
  *     render: function Render({ form, title }) {
- *       return <form.AppField name="name">{(field) => <field.TextField label={title} />}</form.AppField>;
+ *       return (
+ *         <form.AppField name="name">
+ *           {(field) => (
+ *             <field.FieldShell label={title}>
+ *               <field.TextField />
+ *             </field.FieldShell>
+ *           )}
+ *         </form.AppField>
+ *       );
  *     },
  *   });
  *
@@ -41,6 +62,10 @@ export const { useAppForm, withForm } = createFormHook({
 	fieldContext,
 	formContext,
 	fieldComponents: {
+		// Layout
+		FieldShell,
+		Label,
+		// Controls
 		TextField,
 		TextareaField,
 		SwitchField,

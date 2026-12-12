@@ -1,25 +1,20 @@
 import { DatePicker, type DatePickerProps } from "@/components/ui/date-picker";
-import { FieldShell } from "./field-shell";
 import { useFieldContext } from "./form-context";
 
-export interface DateFieldProps extends Omit<DatePickerProps, "value" | "onChange"> {
-	label?: string;
-}
+export type DateFieldProps = Omit<DatePickerProps, "value" | "onChange">;
 
-export function DateField({ label, ...props }: DateFieldProps) {
+export function DateField(props: DateFieldProps) {
 	const field = useFieldContext<Date | undefined>();
 
 	return (
-		<FieldShell label={label}>
-			<DatePicker
-				value={field.state.value}
-				onChange={(date) => {
-					field.handleChange(date);
-					// Nothing to blur, so each pick counts as one (runs `onBlur` validators).
-					field.handleBlur();
-				}}
-				{...props}
-			/>
-		</FieldShell>
+		<DatePicker
+			value={field.state.value}
+			onChange={(date) => {
+				field.handleChange(date);
+				// Never takes focus, so each change counts as a blur (runs `onBlur` validators).
+				field.handleBlur();
+			}}
+			{...props}
+		/>
 	);
 }
